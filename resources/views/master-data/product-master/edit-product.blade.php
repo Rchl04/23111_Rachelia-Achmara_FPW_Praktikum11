@@ -11,10 +11,8 @@
             <div class="overflow-hidden bg-white shadow-smsm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <div class="container mx-auto mt-5">
-                        <h2 class="mb-5 text-2xl font-bold">Update
-
-                            Product</h2>
-                        <x-auth-session-status class="mb-4":status="session('success')" />
+                        <h2 class="mb-5 text-2xl font-bold">Update Product</h2>
+                        <x-auth-session-status class="mb-4" :status="session('success')" />
                         @if ($errors->any())
                         <div class="mb-5 text-sm text-red-600">
                             @foreach ($errors->all() as $error)
@@ -75,6 +73,20 @@
                                 <input type="text" id="producer"
                                     name="producer" value="{{ old('producer', $product->producer) }}"
                                     required class="w-full p-2 mt-2 border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div class="form-group">
+                                <label for="supplier" class="block text-sm font-medium text-gray-700">Supplier</label>
+                                <select id="supplier" name="supplier_id"
+                                    class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none 
+                                    focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                    <option value="" disabled>Select a supplier</option>
+                                    @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}"
+                                        {{ $supplier->id == $product->supplier_id ? 'selected' : '' }}>
+                                        {{ $supplier->supplier_name }}
+                                    </option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="flex justify-end">
                                 <button type="submit" class="px-4 py-2 text- Menampilkan data dari database kedalam tabel white bg-indigo-500 rounded hover:bg-indigo-600 focus:ring-2 focus:ring-indigo-500">Update Product</button>

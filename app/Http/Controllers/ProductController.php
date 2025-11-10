@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Spatie\Browsershot\Browsershot;
+use App\Models\Supplier;
 
 class ProductController extends Controller
 {
@@ -17,8 +18,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        // Membuat query builder baru untuk model Product
-        $query = Product::query();
+        $query = Product::with('supplier');
         // Cek apakah ada parameter 'search' di request
         if ($request->has('search') && $request->search != '') {
             // Melakukan pencarian berdasarkan nama produk atau informasi
@@ -46,6 +46,7 @@ class ProductController extends Controller
 
         // Jika tidak ada parameter ‘search’, langsung ambil produk dengan paginasi
         $data = $query->paginate(5)->appends($request->query());
+        //return $data;
 
         return view('master-data.product-master.index-product', compact('data', 'sort', 'direction'));
     }
@@ -55,7 +56,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view("master-data.product-master.create-product");
+        $suppliers = Supplier::all();
+        return view("master-data.product-master.create-product", compact('suppliers'));
     }
 
     /**
@@ -70,6 +72,7 @@ class ProductController extends Controller
             'information' => 'required|string',
             'qty' => 'required|integer',
             'producer' => 'required|string|max:255',
+            'supplier_id' => 'required|exists:suppliers,id',
         ]);
 
         try {
@@ -95,7 +98,8 @@ class ProductController extends Controller
     public function edit(string $id)
     {
         $product = Product::findOrFail($id);
-        return view('master-data.product-master.edit-product', compact('product'));
+        $suppliers = Supplier::all();
+        return view('master-data.product-master.edit-product', compact('product', 'suppliers'));
     }
 
     /**
@@ -110,6 +114,7 @@ class ProductController extends Controller
             'information' => 'required|string',
             'qty' => 'required|integer',
             'producer' => 'required|string|max:255',
+            'supplier_id' => 'nullable|exists:suppliers,id',
         ]);
 
 
@@ -122,6 +127,7 @@ class ProductController extends Controller
                 'information' => $request->information,
                 'qty' => $request->qty,
                 'producer' => $request->producer,
+                'supplier_id' => $request->supplier_id,
             ]);
 
             return redirect()->route('product-index')->with('success', 'Product update successfully!');
